@@ -58,8 +58,13 @@ function Sidebar({ currentPage, setCurrentPage }) {
           </button>
           {crmOpen && (
             <div className="ml-7 mt-1 space-y-1">
-              <SubNavItem 
-                label="Journeys"
+          <SubNavItem 
+          label="Overview"
+            active={currentPage === 'crm-overview'}
+            onClick={() => setCurrentPage('crm-overview')}
+    />
+    <SubNavItem 
+      label="Journeys"
                 active={currentPage === 'crm-journeys'}
                 onClick={() => setCurrentPage('crm-journeys')}
               />

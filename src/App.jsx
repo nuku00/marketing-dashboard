@@ -6,6 +6,7 @@ import AcquisitionOverview from './pages/AcquisitionOverview'
 import AcquisitionCreatives from './pages/AcquisitionCreatives'
 import CRMJourneys from './pages/CRMJourneys'
 import CRMLifecycle from './pages/CRMLifecycle'
+import CRMOverview from './pages/CRMOverview'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
@@ -19,6 +20,7 @@ function App() {
           {currentPage === 'home' && <HomePage />}
           {currentPage === 'acquisition-overview' && <AcquisitionOverview />}
           {currentPage === 'acquisition-creatives' && <AcquisitionCreatives />}
+          {currentPage === 'crm-overview' && <CRMOverview />}
           {currentPage === 'crm-journeys' && <CRMJourneys />}
           {currentPage === 'crm-lifecycle' && <CRMLifecycle />}
         </main>
