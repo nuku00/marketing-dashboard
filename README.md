@@ -1,3 +1,20 @@
+CHANGES MADE: 
+22/02
+Home page: 
+commented out the arrows in smart insight per each insight until we are able to create landing pages for each of them. 
+Commented out the view experiments button for the same reason
+
+Acquisition overview page:  Hid the 2 tables for creative score vs cpt for now, instead expanded the view for top 3 dynamic Top Performers
+✅ Icons automatically turn green ↑ if CPA improving, red ↓ if worsening
+✅ Shows Spend Δ% and CPA Δ%
+✅ Makes the card full width
+✅ Links “View Creatives” button to /acquisition/creatives
+✅ Cleans unused import  CRM: 
+
+CRM pages: commented out the view journey buttons for now
+
+-----
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
