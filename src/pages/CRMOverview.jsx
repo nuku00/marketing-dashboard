@@ -16,7 +16,7 @@ function CRMOverview() {
         { label: 'Onboarding Complete', value: '33%', change: '+66% to 2025', positive: true },
         { label: 'Activation Rate', value: '19%', change: '+6% to 2025', positive: true },
         { label: 'Engagement Rate', value: '77%', change: '+83% to 2025', positive: true },
-        { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
+        // label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
         { label: 'Churned Rate', value: '4%', change: '-5% to 2025', positive: true }
       ]
     },
@@ -27,7 +27,7 @@ function CRMOverview() {
         { label: 'Onboarding Complete', value: '33%', change: '+66% to 2025', positive: true },
         { label: 'Activation Rate', value: '19%', change: '+6% to 2025', positive: true },
         { label: 'Engagement Rate', value: '77%', change: '+83% to 2025', positive: true },
-        { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
+       // { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
         { label: 'Churned Rate', value: '4%', change: '-5% to 2025', positive: true }
       ]
     },
@@ -38,7 +38,7 @@ function CRMOverview() {
         { label: 'Onboarding Complete', value: '33%', change: '+66% to 2025', positive: true },
         { label: 'Activation Rate', value: '19%', change: '+6% to 2025', positive: true },
         { label: 'Engagement Rate', value: '77%', change: '+83% to 2025', positive: true },
-        { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
+       // { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
         { label: 'Churned Rate', value: '4%', change: '-5% to 2025', positive: true }
       ]
     },
@@ -49,7 +49,7 @@ function CRMOverview() {
         { label: 'Onboarding Complete', value: '33%', change: '+66% to 2025', positive: true },
         { label: 'Activation Rate', value: '19%', change: '+6% to 2025', positive: true },
         { label: 'Engagement Rate', value: '77%', change: '+83% to 2025', positive: true },
-        { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
+       // { label: 'Lapsed Rate', value: '9%', change: '-1% to 2025', positive: true },
         { label: 'Churned Rate', value: '4%', change: '-5% to 2025', positive: true }
       ]
     }
@@ -106,13 +106,13 @@ function CRMOverview() {
               ))}
             </div>
 
-            {/* View Journeys Button */}
+            {/* View Journeys Button 
             <div className="text-center pt-4 border-t border-gray-200">
               <button className="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 inline-flex items-center gap-2 transition-colors">
                 View Journeys
                 <ArrowRight className="w-4 h-4" />
               </button>
-            </div>
+            </div>*/}
           </div>
         </div>
       ))}

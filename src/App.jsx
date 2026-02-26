@@ -18,7 +18,9 @@ function App() {
         <Header />
         <main className="flex-1 overflow-y-auto">
           {currentPage === 'home' && <HomePage />}
-          {currentPage === 'acquisition-overview' && <AcquisitionOverview />}
+          {currentPage === 'acquisition-overview' && (
+  <AcquisitionOverview setCurrentPage={setCurrentPage} />
+)}
           {currentPage === 'acquisition-creatives' && <AcquisitionCreatives />}
           {currentPage === 'crm-overview' && <CRMOverview />}
           {currentPage === 'crm-journeys' && <CRMJourneys />}

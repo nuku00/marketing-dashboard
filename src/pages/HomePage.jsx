@@ -10,8 +10,8 @@ function HomePage() {
   return (
     <div className="p-8 space-y-6">
       <div className="flex items-center gap-2 mb-6">
-        <TrendingUp className="w-6 h-6" />
-        <h1 className="text-2xl font-semibold text-gray-800">Home</h1>
+          {/* <TrendingUp className="w-6 h-6" />
+        <h1 className="text-2xl font-semibold text-gray-800">Home</h1> */}
       </div>
 
       <div className="bg-white rounded-lg shadow p-6">
@@ -35,7 +35,7 @@ function HomePage() {
       </div>
 
       <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-lg font-semibold mb-6">Acquisition + Retention Funnel</h2>
+        <h2 className="text-lg font-semibold mb-6">Performance Summary</h2>
         <div className="grid grid-cols-6 gap-4">
           {funnelMetrics.map((metric, i) => (
             <div key={i}>
@@ -65,16 +65,16 @@ function HomePage() {
                 <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${insight.color}`}>
                   {insight.status}
                 </span>
-                <ArrowRight className="w-5 h-5 text-gray-400" />
+                {/*<ArrowRight className="w-5 h-5 text-gray-400" />*/}
               </div>
             </div>
           ))}
         </div>
         <div className="mt-6 text-center">
-          <button className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-flex items-center gap-2">
+          {/*<button className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-flex items-center gap-2">
             View Experiments
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </button> */}
         </div>
       </div>
     </div>
