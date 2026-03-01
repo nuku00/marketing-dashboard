@@ -1,16 +1,70 @@
-# React + Vite
+# Marketing Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+⚠️ IMPORTANT  
+This project uses Vercel serverless functions.  
+Run with `vercel dev`, NOT `npm run dev`.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Local Development Setup
 
-## React Compiler
+### 1. Clone the repository
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+git clone https://github.com/nuku00/marketing-dashboard.git
+cd marketing-dashboard
 
-## Expanding the ESLint configuration
+### 2. Checkout the correct branch
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+git checkout creatives-Airtable-connection
+
+### 3. Install dependencies
+
+npm install
+
+### 4. Install Vercel CLI (if not already installed)
+
+npm i -g vercel
+
+### 5. Link the project locally (first time only)
+
+vercel link
+
+- Select your personal account  
+- Do NOT connect to GitHub  
+- Accept default project name  
+
+### 6. Add required environment variables
+
+Run:
+
+vercel env add AIRTABLE_TOKEN  
+vercel env add AIRTABLE_BASE_ID_UA  
+
+When prompted:  
+✔ Select Development  
+✔ Select Preview  
+✔ Select Production  
+
+Then pull them locally:
+
+vercel env pull .env.local  
+
+### 7. Start the project
+
+vercel dev
+
+Open:  
+http://localhost:3000
+
+---
+
+## Troubleshooting
+
+If you see:
+
+"Unexpected token '/', '// api/cre...' is not valid JSON"
+
+It means you are running the wrong dev command.  
+Stop the server and run:
+
+vercel dev

@@ -1,6 +1,63 @@
 // api/creatives.js
 const BASE_URL = "https://api.airtable.com/v0";
 
+/**
+ * =========================
+ * CONFIG (edit if needed)
+ * =========================
+ */
+const AD_TEST_TABLE = "Ad Test Data";
+const AD_TEST_VIEW = null; // keep null unless you want a specific view
+const AD_TEST_CID_FIELD = "Creative ID (CID)"; // ✅ IMPORTANT: use the text CID field, not the linked-record "CID"
+const AD_TEST_ATTACHMENTS_FIELD = "Assets";
+
+const TEST_TABLE = "Meta test data dump";
+const EVERGREEN_TABLE = "Meta evergreen data dump";
+
+const testFields = {
+  cid: "CID",
+  spend: "Amount spent (EUR)",
+  installs: "App installs",
+  trials: "Trials started",
+  impressions: "Impressions",
+  clicks: "Clicks (all)",
+  ctrPct: "CTR (all)",
+  statusField: "Ad delivery",
+};
+
+const evergreenFields = {
+  cid: "CID",
+  spend: "Spent",
+  installs: "App installs",
+  trials: "Trials",
+  impressions: "Impressions",
+  clicks: "Clicks (all)",
+  ctrPct: "CTR (all)",
+  statusField: "Ad delivery",
+};
+
+/**
+ * =========================
+ * Helpers
+ * =========================
+ */
+
+// Normalize only when there is a number present. Otherwise keep original string.
+function normalizeCID(v) {
+  if (v == null) return null;
+
+  // If Airtable gives an array (linked records, multi-select, etc), take first value
+  const raw = Array.isArray(v) ? v[0] : v;
+
+  const s = String(raw).trim();
+  const m = s.match(/(\d+)/);
+
+  // If it's not CID-like (e.g., "TonePl"), don't force it
+  if (!m) return s;
+
+  return `CID_${m[1]}`;
+}
+
 function toNumber(v) {
   if (v == null) return 0;
   if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -9,13 +66,14 @@ function toNumber(v) {
   return Number.isFinite(n) ? n : 0;
 }
 
-async function fetchAllRecords({ token, baseId, table }) {
+async function fetchAllRecords({ token, baseId, table, view }) {
   const all = [];
   let offset;
 
   do {
     const url = new URL(`${BASE_URL}/${baseId}/${encodeURIComponent(table)}`);
     url.searchParams.set("pageSize", "100");
+    if (view) url.searchParams.set("view", view);
     if (offset) url.searchParams.set("offset", offset);
 
     const r = await fetch(url.toString(), {
@@ -37,12 +95,11 @@ async function fetchAllRecords({ token, baseId, table }) {
 }
 
 function groupByCID(records, fieldMap) {
-  // fieldMap: { cid, spend, installs, trials, impressions, clicks, ctrPct, statusField }
   const by = new Map();
 
   for (const rec of records) {
     const f = rec.fields || {};
-    const cid = f[fieldMap.cid];
+    const cid = normalizeCID(f[fieldMap.cid]);
     if (!cid) continue;
 
     const spend = toNumber(f[fieldMap.spend]);
@@ -52,9 +109,8 @@ function groupByCID(records, fieldMap) {
     const impressions = toNumber(f[fieldMap.impressions]);
     let clicks = toNumber(f[fieldMap.clicks]);
 
-    // Airtable "CTR (all)" in your dumps is a PERCENT number (e.g. 1.87 means 1.87%)
-    const ctrPct = toNumber(f[fieldMap.ctrPct]); // percent value, not decimal
-    // If clicks missing but we have CTR% + impressions, derive clicks
+    // CTR in dumps is a % number (e.g. 1.87 means 1.87%)
+    const ctrPct = toNumber(f[fieldMap.ctrPct]);
     if (clicks === 0 && impressions > 0 && ctrPct > 0) {
       clicks = (ctrPct / 100) * impressions;
     }
@@ -69,7 +125,6 @@ function groupByCID(records, fieldMap) {
         trials: 0,
         impressions: 0,
         clicks: 0,
-        // for weighted CTR fallback when clicks/impressions not directly present
         ctrImpressionsWeight: 0,
         ctrPctWeightedSum: 0,
         statusRawValues: new Set(),
@@ -80,11 +135,9 @@ function groupByCID(records, fieldMap) {
     agg.spend += spend;
     agg.installs += installs;
     agg.trials += trials;
-
     agg.impressions += impressions;
     agg.clicks += clicks;
 
-    // Weighted CTR% fallback
     if (impressions > 0 && ctrPct > 0) {
       agg.ctrImpressionsWeight += impressions;
       agg.ctrPctWeightedSum += ctrPct * impressions;
@@ -94,12 +147,11 @@ function groupByCID(records, fieldMap) {
   }
 
   return Array.from(by.values()).map((x) => {
-    // Prefer clicks/impressions if we have it
     let ctr = null;
+
     if (x.impressions > 0 && x.clicks > 0) {
-      ctr = x.clicks / x.impressions; // decimal
+      ctr = x.clicks / x.impressions;
     } else if (x.ctrImpressionsWeight > 0) {
-      // fallback: weighted average of CTR% → convert to decimal
       const avgCtrPct = x.ctrPctWeightedSum / x.ctrImpressionsWeight;
       ctr = avgCtrPct / 100;
     }
@@ -118,9 +170,27 @@ function groupByCID(records, fieldMap) {
 function statusFromAdDelivery(values = []) {
   const joined = values.join(" | ").toLowerCase();
   if (!joined) return "Evergreen";
-  if (joined.includes("inactive") || joined.includes("not_delivering")) return "Paused";
+  if (joined.includes("inactive") || joined.includes("not_delivering"))
+    return "Paused";
   if (joined.includes("active")) return "Evergreen";
   return "Evergreen";
+}
+
+function buildCidToAttachmentsMap(adTestRecs) {
+  const map = new Map();
+
+  for (const rec of adTestRecs) {
+    const f = rec.fields || {};
+    const cid = normalizeCID(f[AD_TEST_CID_FIELD]);
+    const attachments = f[AD_TEST_ATTACHMENTS_FIELD];
+
+    if (!cid) continue;
+    if (!Array.isArray(attachments) || attachments.length === 0) continue;
+
+    if (!map.has(cid)) map.set(cid, attachments);
+  }
+
+  return map;
 }
 
 export default async function handler(req, res) {
@@ -134,34 +204,15 @@ export default async function handler(req, res) {
       });
     }
 
-    const TEST_TABLE = "Meta test data dump";
-    const EVERGREEN_TABLE = "Meta evergreen data dump";
-
-    const testFields = {
-      cid: "CID",
-      spend: "Amount spent (EUR)",
-      installs: "App installs",
-      trials: "Trials started",
-      impressions: "Impressions",
-      clicks: "Clicks (all)",
-      ctrPct: "CTR (all)",
-      statusField: "Ad delivery",
-    };
-
-    const evergreenFields = {
-      cid: "CID",
-      spend: "Spent",
-      installs: "App installs",
-      trials: "Trials",
-      impressions: "Impressions",
-      clicks: "Clicks (all)",
-      ctrPct: "CTR (all)",
-      statusField: "Ad delivery",
-    };
-
-    const [testRecs, evergreenRecs] = await Promise.all([
+    const [testRecs, evergreenRecs, adTestRecs] = await Promise.all([
       fetchAllRecords({ token, baseId, table: TEST_TABLE }),
       fetchAllRecords({ token, baseId, table: EVERGREEN_TABLE }),
+      fetchAllRecords({
+        token,
+        baseId,
+        table: AD_TEST_TABLE,
+        view: AD_TEST_VIEW || undefined,
+      }),
     ]);
 
     const testAgg = groupByCID(testRecs, testFields);
@@ -169,6 +220,8 @@ export default async function handler(req, res) {
 
     const testMap = new Map(testAgg.map((r) => [r.cid, r]));
     const evergreenMap = new Map(evergreenAgg.map((r) => [r.cid, r]));
+
+    const cidToAttachments = buildCidToAttachmentsMap(adTestRecs);
 
     const allCids = new Set([...testMap.keys(), ...evergreenMap.keys()]);
 
@@ -190,6 +243,7 @@ export default async function handler(req, res) {
           ? statusFromAdDelivery(t.statusRaw)
           : "Evergreen",
         source: e && t ? "mixed" : e ? "evergreen" : "test",
+        attachments: cidToAttachments.get(cid) || [],
       };
     });
 
